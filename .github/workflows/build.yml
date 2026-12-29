@@ -1,0 +1,25 @@
+name: Build APK
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Unpack project
+        run: unzip -o meshpoc-android.zip
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.11.1'
+          cache-provider: basic
+      - run: gradle -p meshpoc assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v7
+        with:
+          name: MeshPoc-debug-apk
+          path: meshpoc/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
